@@ -1,0 +1,51 @@
+name: Android smoke build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/android-smoke.yml"
+      - "README.md"
+
+permissions:
+  contents: read
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout Sawti AI
+        uses: actions/checkout@v4
+
+      - name: Checkout upstream whisper.cpp Android example
+        uses: actions/checkout@v4
+        with:
+          repository: ggml-org/whisper.cpp
+          path: whisper.cpp
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android NDK and CMake
+        run: sdkmanager "ndk;26.3.11579264" "cmake;3.22.1"
+
+      - name: Build upstream Android demo
+        working-directory: whisper.cpp/examples/whisper.android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: sawti-whisper-android-smoke
+          path: whisper.cpp/examples/whisper.android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
