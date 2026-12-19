@@ -186,6 +186,19 @@ if 'android.permission.INTERNET' not in manifest:
         1
     )
 
+# Run CPU-heavy native inference away from Android's main/UI thread.
+old_transcribe = """            val text = whisperContext?.transcribeData(data)
+            val elapsed = System.currentTimeMillis() - start
+"""
+new_transcribe = """            val text = withContext(Dispatchers.Default) {
+                whisperContext?.transcribeData(data)
+            }
+            val elapsed = System.currentTimeMillis() - start
+"""
+if old_transcribe not in vm:
+    raise SystemExit("Expected transcribeAudio inference block missing; upstream source changed.")
+vm = vm.replace(old_transcribe, new_transcribe, 1)
+
 vm_path.write_text(vm, encoding="utf-8")
 ui_path.write_text(ui, encoding="utf-8")
 manifest_path.write_text(manifest, encoding="utf-8")
