@@ -6,7 +6,8 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/android-smoke.yml"
-      - "README.md"\n      - "scripts/**"
+      - "README.md"
+      - "scripts/**"
 
 permissions:
   contents: read
@@ -43,7 +44,10 @@ jobs:
       - name: Apply Sawti safety fixes to upstream demo
         run: python3 scripts/patch-whisper-demo.py
 
-      - name: Add on-demand model download to Android demo\n        run: python3 scripts/add-model-download.py\n\n      - name: Build upstream Android demo
+      - name: Add on-demand model download to Android demo
+        run: python3 scripts/add-model-download.py
+
+      - name: Build upstream Android demo
         working-directory: whisper.cpp/examples/whisper.android
         run: |
           chmod +x gradlew
