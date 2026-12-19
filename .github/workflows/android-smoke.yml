@@ -33,10 +33,12 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
 
       - name: Install Android SDK, NDK and CMake packages
         run: |
-          sdkmanager "platform-tools" "platforms;android-34" "ndk;26.3.11579264" "cmake;3.22.1"
+          sdkmanager "platforms;android-34" "ndk;26.3.11579264" "cmake;3.22.1"
 
       - name: Build upstream Android demo
         working-directory: whisper.cpp/examples/whisper.android
